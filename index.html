@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نبضات: لوحة تحليلات التواصل</title>
+<meta name="claude:search" content="لوحة تحليلات تجريبية لوسائل التواصل الاجتماعي بالعربية. تعرض المتابعين والإعجابات والتعليقات ورسوماً بيانية ومنشورات وتقارير. تدعم الوضع الداكن والجوال.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mute:#5d6880;--line:#d9dfea;--a:#3347d6;--b:#d6336c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1526;--card:#19223a;--ink:#e9edf7;--mute:#9ba6c0;--line:#2c3752;--a:#8796ff;--b:#ff7aa8;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1526;--card:#19223a;--ink:#e9edf7;--mute:#9ba6c0;--line:#2c3752;--a:#8796ff;--b:#ff7aa8;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 'IBM Plex Sans Arabic',Tahoma,sans-serif}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 14px}
+button{cursor:pointer}.on,.main{background:var(--a);border-color:var(--a);color:var(--card)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{font-size:22px;margin-inline-end:auto}
+nav{margin:14px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;min-width:0}
+h2{font-size:16px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr)}
+.stats div{padding:4px 12px;border-inline-start:1px solid var(--line)}
+.stats div:first-child{border:0}.stats b{display:block;font-size:24px}.stats span,small{color:var(--mute)}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+svg{width:100%;height:220px;direction:ltr}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+td,th{text-align:start;padding:9px;border-bottom:1px solid var(--line)}
+li{list-style:none;padding:9px 0;border-bottom:1px solid var(--line)}ul{padding:0}
+.acc{display:flex;justify-content:space-between;gap:8px;padding:8px 0}
+#login{max-width:360px;margin:10vh auto;display:grid;gap:10px}
+[hidden]{display:none!important}
+@media(max-width:768px){.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="login" class="panel">
+<h1>نبضات</h1>
+<p>نسخة تجريبية: اكتب أي اسم للدخول. لا تُدخل كلمة مرور حقيقية.</p>
+<input id="name" placeholder="اسمك" aria-label="اسمك">
+<button class="main" id="enter">دخول</button>
+</div>
+
+<div id="app" hidden>
+<header><h1 id="hello">نبضات</h1>
+<button id="bell">الإشعارات (3)</button><button id="theme">تبديل المظهر</button><button id="out">خروج</button></header>
+
+<ul id="notes" class="panel" hidden><li>زاد عدد متابعيك 320 متابعاً هذا الأسبوع</li><li>لديك 14 تعليقاً جديداً</li><li>تقريرك الأسبوعي جاهز</li></ul>
+
+<nav class="row" id="tabs"></nav>
+<div class="row" style="margin-bottom:14px">
+<select id="plat" aria-label="المنصة"><option value="">كل المنصات</option></select>
+<select id="range" aria-label="الفترة"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوماً</option><option value="365">آخر سنة</option></select>
+</div>
+
+<section id="s0">
+<div class="panel stats" id="stats"></div>
+<div class="two">
+<div class="panel"><div class="row" id="metrics" style="margin-bottom:8px"></div><svg id="chart" viewBox="0 0 600 220" role="img" aria-label="رسم بياني"></svg></div>
+<div class="panel"><h2>الحسابات المرتبطة</h2><div id="accs"></div></div>
+</div>
+</section>
+
+<section id="s1" class="panel" hidden>
+<div class="row" style="margin-bottom:10px">
+<select id="type" aria-label="نوع المنشور"><option value="">كل الأنواع</option><option>فيديو</option><option>صورة</option></select>
+<select id="sort" aria-label="الترتيب"><option value="d">الأحدث</option><option value="e">الأعلى تفاعلاً</option></select></div>
+<div class="scroll"><table><thead><tr><th>المنشور</th><th>المنصة</th><th>إعجابات</th><th>تعليقات</th><th>مشاركات</th><th>منذ</th></tr></thead><tbody id="posts"></tbody></table></div>
+</section>
+
+<section id="s2" class="panel" hidden>
+<h2>تقرير الفترة المختارة</h2>
+<div class="scroll"><table id="report"></table></div>
+<p style="margin-top:12px"><button id="copy">نسخ التقرير بصيغة CSV</button> <small id="msg" role="status"></small></p>
+</section>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),n=x=>Math.round(x).toLocaleString('en');
+const acc=[{p:'إنستغرام',f:11200,on:1},{p:'يوتيوب',f:8430,on:1},{p:'فيسبوك',f:5800,on:1},{p:'تيك توك',f:4100,on:0}];
+const posts=[['خلف الكواليس','إنستغرام','صورة',2140,187,64,2],['درس سريع في التصوير','يوتيوب','فيديو',3890,412,233,5],['سؤال للمتابعين','فيسبوك','صورة',960,305,41,6],['أبرز لحظات الأسبوع','تيك توك','فيديو',5230,276,518,12],['إعلان المشروع الجديد','إنستغرام','فيديو',4120,351,190,19],['ألبوم الرحلة','فيسبوك','صورة',1480,96,37,45]];
+const M={f:'نمو المتابعين',l:'الإعجابات',c:'التعليقات',e:'التفاعل %'};
+let metric='f',tab=0;
+const active=()=>acc.filter(a=>a.on&&(!$('plat').value||a.p==$('plat').value));
+function data(){
+const d=+$('range').value,k=d==7?.25:d==30?1:11,f=active().reduce((s,a)=>s+a.f,0),s=f/25430;
+return{d,f,l:98210*s*k,c:12534*s*k,e:f?8.7:0,posts:320*s*k}}
+function draw(){
+const D=data();
+$('stats').innerHTML=[['المتابعون',n(D.f)],['الإعجابات',n(D.l)],['التعليقات',n(D.c)],['معدل التفاعل',D.e+'%'],['المنشورات',n(D.posts)]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+const len=D.d==7?7:D.d==30?10:12,shape=[.62,.68,.66,.74,.72,.81,.86,.83,.92,.95,.93,1];
+const end=metric=='f'?D.f:metric=='e'?D.e:D[metric]/len;
+const v=shape.slice(-len).map(x=>x*end),max=Math.max(...v,1);
+const pt=v.map((y,i)=>[60+i*520/(len-1),195-y/max*170]);
+$('chart').innerHTML=[0,.5,1].map(t=>`<line x1="60" x2="580" y1="${195-t*170}" y2="${195-t*170}" stroke="var(--line)"/><text x="50" y="${199-t*170}" text-anchor="end" fill="var(--mute)" font-size="11">${n(max*t)}</text>`).join('')+`<polyline points="${pt.join(' ')}" fill="none" stroke="var(--a)" stroke-width="3"/>`+pt.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--b)"><title>${metric=='e'?v[i].toFixed(1)+'%':n(v[i])}</title></circle>`).join('');
+$('metrics').innerHTML=Object.entries(M).map(([k,t])=>`<button data-m="${k}" class="${k==metric?'on':''}">${t}</button>`).join('');
+$('accs').innerHTML=acc.map((a,i)=>`<div class="acc"><span>${a.p}<br><small>${a.on?n(a.f)+' متابع':'غير مرتبط'}</small></span><button data-a="${i}">${a.on?'إلغاء الربط':'ربط تجريبي'}</button></div>`).join('');
+const list=posts.filter(p=>active().some(a=>a.p==p[1])&&p[6]<=D.d&&(!$('type').value||p[2]==$('type').value)).sort((a,b)=>$('sort').value=='d'?a[6]-b[6]:(b[3]+b[4]+b[5])-(a[3]+a[4]+a[5]));
+$('posts').innerHTML=list.map(p=>`<tr><td>${p[0]}<br><small>${p[2]}</small></td><td>${p[1]}</td><td>${n(p[3])}</td><td>${n(p[4])}</td><td>${n(p[5])}</td><td>${p[6]} يوم</td></tr>`).join('')||'<tr><td colspan="6">لا توجد منشورات. غيّر الفترة أو المنصة.</td></tr>';
+$('report').innerHTML=rows().map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+['s0','s1','s2'].forEach((s,i)=>$(s).hidden=i!=tab);
+$('tabs').innerHTML=['نظرة عامة','المنشورات','التقارير'].map((t,i)=>`<button data-t="${i}" class="${i==tab?'on':''}">${t}</button>`).join('')}
+function rows(){const D=data();return[['إجمالي الوصول',n(D.l*3.1)],['مرات الظهور',n(D.l*4.6)],['التفاعل',n(D.l+D.c)],['نمو الجمهور',n(D.f*(D.d==7?.012:D.d==30?.05:.6))]]}
+document.addEventListener('click',e=>{const d=e.target.dataset;if(d.t)tab=+d.t;else if(d.m)metric=d.m;else if(d.a)acc[d.a].on^=1;else return;draw()});
+['plat','range','type','sort'].forEach(i=>$(i).onchange=draw);
+acc.forEach(a=>$('plat').add(new Option(a.p,a.p)));
+$('enter').onclick=()=>{$('hello').textContent='أهلاً '+($('name').value.trim()||'بك');$('login').hidden=true;$('app').hidden=false};
+$('name').onkeydown=e=>{if(e.key=='Enter')$('enter').click()};
+$('out').onclick=()=>{$('app').hidden=true;$('login').hidden=false};
+$('bell').onclick=()=>$('notes').hidden=!$('notes').hidden;
+$('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+$('copy').onclick=()=>navigator.clipboard.writeText(rows().map(r=>`"${r[0]}","${r[1]}"`).join('\n')).then(()=>$('msg').textContent='تم النسخ',()=>$('msg').textContent='تعذّر النسخ، حدّد الجدول وانسخه يدوياً');
+draw();
+</script>
+</body>
+</html>
