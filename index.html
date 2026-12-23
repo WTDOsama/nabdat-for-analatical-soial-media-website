@@ -116,6 +116,25 @@ $('bell').onclick=()=>$('notes').hidden=!$('notes').hidden;
 $('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
 $('copy').onclick=()=>navigator.clipboard.writeText(rows().map(r=>`"${r[0]}","${r[1]}"`).join('\n')).then(()=>$('msg').textContent='تم النسخ',()=>$('msg').textContent='تعذّر النسخ، حدّد الجدول وانسخه يدوياً');
 draw();
+
+const base=data;let yt=null;
+data=()=>{const D=base();if(yt&&D.f){D.l=yt.l;D.c=yt.c;D.posts=yt.videos;D.e=yt.views?+((yt.l+yt.c)/yt.views*100).toFixed(1):0}return D};
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+async function api(path,key){const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'&key='+encodeURIComponent(key)),j=await r.json();if(!r.ok)throw Error(j.error.message);return j}
+const b=document.createElement('button');b.className='main';b.textContent='ربط قناة WTDOsama';$('bell').before(b);
+const bar=document.createElement('div');bar.className='panel';bar.hidden=true;
+bar.innerHTML='<input id="key" type="password" placeholder="مفتاح YouTube API" aria-label="مفتاح YouTube API"> <button id="go">جلب البيانات</button> <small id="st" role="status"></small>';
+$('notes').before(bar);b.onclick=()=>bar.hidden=!bar.hidden;
+$('go').onclick=async()=>{try{$('st').textContent='جارٍ الجلب';const key=$('key').value.trim();
+const ch=(await api('channels?part=statistics,contentDetails&forHandle=@wtdosama',key)).items[0];
+const pl=await api('playlistItems?part=contentDetails&maxResults=12&playlistId='+ch.contentDetails.relatedPlaylists.uploads,key);
+const vs=(await api('videos?part=snippet,statistics&id='+pl.items.map(i=>i.contentDetails.videoId).join(),key)).items;
+acc.forEach(a=>a.on=0);Object.assign(acc[1],{on:1,f:+ch.statistics.subscriberCount||0});
+posts.length=0;yt={l:0,c:0,views:0,videos:+ch.statistics.videoCount};
+vs.forEach(v=>{const x=v.statistics,l=+x.likeCount||0,c=+x.commentCount||0;yt.l+=l;yt.c+=c;yt.views+=+x.viewCount||0;
+posts.push([esc(v.snippet.title),'يوتيوب','فيديو',l,c,0,Math.floor((Date.now()-new Date(v.snippet.publishedAt))/864e5)])});
+$('range').value='365';$('plat').value='';draw();$('st').textContent='تم الربط. الإعجابات والتعليقات من أحدث '+vs.length+' فيديو، والرسم البياني والتقارير تقديرية.'}
+catch(e){$('st').textContent='تعذّر الجلب: '+e.message}};
 </script>
 </body>
 </html>
